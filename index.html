@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title>Hello, World!</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+      <h1 class="title">Hello World!</h1>
+      <p id="currentTime"></p>
+      <script src="script.js"></script>
+  </body>
+</html><!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>IoT Smart Lab TKJ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Menggunakan Phosphor Icons sebagai alternatif ringan -->
+  <script src="https://unpkg.com/@phosphor-icons/web"></script>
+  <style>
+    .toggle-checkbox:checked {
+      right: 0;
+      border-color: #06b6d4;
+    }
+    .toggle-checkbox:checked + .toggle-label {
+      background-color: #06b6d4;
+    }
+    .toggle-checkbox:checked + .toggle-label:after {
+      transform: translateX(100%);
+      border-color: white;
+    }
+    .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+    }
+    .scrollbar-hide {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-200 font-sans min-h-screen">
+
+  <!-- ================= LAYAR LOGIN ================= -->
+  <div id="login-view" class="min-h-screen flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 p-8 rounded-2xl shadow-2xl w-full max-w-md text-center">
+      <div class="flex justify-center mb-6">
+        <div class="p-4 bg-cyan-500/10 rounded-full text-cyan-400">
+          <i class="ph ph-lock-key text-4xl"></i>
+        </div>
+      </div>
+      <h1 class="text-2xl font-bold text-slate-200 mb-2">Akses Terkunci</h1>
+      <p class="text-slate-400 mb-8">Masukkan kata sandi untuk mengakses Smart Lab TKJ.</p>
+      
+      <form id="login-form" class="space-y-4">
+        <div class="relative">
+          <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-slate-500">
+            <i class="ph ph-key text-xl"></i>
+          </div>
+          <input
+            type="password"
+            id="password-input"
+            class="block w-full pl-10 pr-3 py-3 border border-slate-700 rounded-xl leading-5 bg-slate-950 text-slate-200 placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500 sm:text-sm transition-all"
+            placeholder="Kata Sandi (funnybunny)"
+          />
+        </div>
+        <p id="login-error" class="text-rose-400 text-sm text-left hidden">Kata sandi salah. Silakan coba lagi.</p>
+        <button
+          type="submit"
+          class="w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-sm text-sm font-medium text-white bg-cyan-600 hover:bg-cyan-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-cyan-500 focus:ring-offset-slate-900 transition-colors"
+        >
+          Masuk Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ================= DASHBOARD VIEW ================= -->
+  <div id="dashboard-view" class="hidden p-4 md:p-8 max-w-7xl mx-auto pb-20">
+    
+    <!-- Header -->
+    <header class="mb-8 flex flex-col md:flex-row justify-between items-start md:items-center border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-3xl font-bold text-cyan-400 flex items-center gap-3">
+          <i class="ph ph-activity text-3xl"></i>
+          IoT Smart Lab TKJ
+        </h1>
+        <p class="text-slate-400 mt-1">Dashboard Kontrol & Pemantauan Laboratorium Jaringan</p>
+      </div>
+      <div class="mt-4 md:mt-0 flex items-center gap-2 bg-slate-900 px-4 py-2 rounded-lg border border-slate-800">
+        <i class="ph ph-shield-check text-emerald-400 text-xl"></i>
+        <span class="text-sm font-medium">Sistem Keamanan Aktif</span>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      
+      <!-- Kolom Kiri & Tengah: Sensor & Metrik -->
+      <div class="lg:col-span-2 space-y-6">
+        
+        <!-- Pemantauan Jaringan & Server -->
+        <div>
+          <h2 class="text-xl font-semibold mb-4 text-slate-300 flex items-center gap-2">
+            <i class="ph ph-hard-drives text-indigo-400 text-xl"></i>
+            Status Rack Server & Jaringan
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col shadow-lg">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 text-rose-400">
+                  <i class="ph ph-thermometer text-2xl"></i>
+                </div>
+                <span id="server-status" class="text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-emerald-400">Normal</span>
+              </div>
+              <h3 class="text-slate-400 text-sm font-medium">Suhu CPU Server</h3>
+              <p id="server-temp-val" class="text-2xl font-bold text-white mt-1">38.5 °C</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col shadow-lg">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 text-cyan-400">
+                  <i class="ph ph-pulse text-2xl"></i>
+                </div>
+                <span class="text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-emerald-400">Stabil</span>
+              </div>
+              <h3 class="text-slate-400 text-sm font-medium">Ping (Gateway)</h3>
+              <p id="ping-val" class="text-2xl font-bold text-white mt-1">12 ms</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col shadow-lg">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 text-purple-400">
+                  <i class="ph ph-wifi-high text-2xl"></i>
+                </div>
+                <span class="text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-amber-400">Load Sedang</span>
+              </div>
+              <h3 class="text-slate-400 text-sm font-medium">Traffic In/Out</h3>
+              <p id="bandwidth-val" class="text-2xl font-bold text-white mt-1">150 Mbps</p>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Sensor Lingkungan Lab -->
+        <div>
+          <h2 class="text-xl font-semibold mb-4 mt-8 text-slate-300 flex items-center gap-2">
+            <i class="ph ph-thermometer-hot text-teal-400 text-xl"></i>
+            Sensor Lingkungan Lab
+          </h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col shadow-lg">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 text-amber-400">
+                  <i class="ph ph-thermometer text-2xl"></i>
+                </div>
+                <span id="ac-status" class="text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-slate-400">AC Menyala</span>
+              </div>
+              <h3 class="text-slate-400 text-sm font-medium">Suhu Ruangan</h3>
+              <p id="lab-temp-val" class="text-2xl font-bold text-white mt-1">22.0 °C</p>
+            </div>
+
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 flex flex-col shadow-lg">
+              <div class="flex justify-between items-start mb-4">
+                <div class="p-2 bg-slate-950 rounded-lg border border-slate-800 text-blue-400">
+                  <i class="ph ph-drop text-2xl"></i>
+                </div>
+                <span class="text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-emerald-400">Ideal</span>
+              </div>
+              <h3 class="text-slate-400 text-sm font-medium">Kelembaban</h3>
+              <p id="humidity-val" class="text-2xl font-bold text-white mt-1">45 %</p>
+            </div>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Kolom Kanan: Kontrol & Log -->
+      <div class="space-y-6">
+        
+        <!-- Panel Kontrol IoT -->
+        <div class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-lg">
+          <h2 class="text-lg font-semibold mb-4 text-slate-300 flex items-center gap-2">
+            <i class="ph ph-power text-pink-400 text-xl"></i>
+            Panel Kontrol IoT
+          </h2>
+          <div class="space-y-3">
+            
+            <!-- Lampu Utama -->
+            <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i id="icon-light" class="ph ph-lightbulb text-yellow-400 text-xl"></i>
+                <span class="text-sm font-medium text-slate-300">Lampu Utama Lab</span>
+              </div>
+              <button id="btn-light" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-cyan-500">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+              </button>
+            </div>
+
+            <!-- AC -->
+            <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i id="icon-ac" class="ph ph-fan text-cyan-400 text-xl animate-spin"></i>
+                <span class="text-sm font-medium text-slate-300">AC (Air Conditioner)</span>
+              </div>
+              <button id="btn-ac" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-cyan-500">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+              </button>
+            </div>
+
+            <!-- Smart Lock -->
+            <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i id="icon-door" class="ph ph-lock-key text-rose-400 text-xl"></i>
+                <span class="text-sm font-medium text-slate-300">Smart Lock Pintu</span>
+              </div>
+              <button id="btn-door" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-cyan-500">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+              </button>
+            </div>
+
+            <!-- Kipas Server -->
+            <div class="flex items-center justify-between bg-slate-950 border border-slate-800 p-3 rounded-lg">
+              <div class="flex items-center gap-3">
+                <i id="icon-fan" class="ph ph-fan text-indigo-400 text-xl animate-spin"></i>
+                <span class="text-sm font-medium text-slate-300">Kipas Exhaust Server</span>
+              </div>
+              <button id="btn-fan" class="relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none bg-cyan-500">
+                <span class="inline-block h-4 w-4 transform rounded-full bg-white transition-transform translate-x-6"></span>
+              </button>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Terminal Log -->
+        <div class="bg-black border border-slate-800 rounded-xl p-5 shadow-lg relative overflow-hidden h-64 flex flex-col">
+          <div class="flex items-center justify-between mb-3 border-b border-slate-800 pb-2">
+            <h2 class="text-sm font-semibold text-slate-400 flex items-center gap-2 font-mono">
+              <i class="ph ph-terminal-window text-lg"></i>
+              root@tkj-iot-hub:~#
+            </h2>
+          </div>
+          <div id="log-container" class="flex-1 overflow-y-auto scrollbar-hide font-mono text-xs space-y-1 text-slate-500">
+            <!-- Logs will appear here -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Alert Ticker -->
+  <div id="alert-ticker" class="hidden fixed bottom-0 left-0 right-0 bg-rose-500/90 text-white p-3 flex justify-center items-center gap-2 animate-pulse">
+    <i class="ph ph-warning-circle text-xl"></i>
+    <span class="font-semibold text-sm sm:text-base">PERINGATAN KRITIS: Suhu Server melebihi batas aman (45°C). Segera periksa pendingin ruang server!</span>
+  </div>
+
+  <script>
+    // --- State App ---
+    let isAuthenticated = false;
+    let state = {
+      serverTemp: 38.5,
+      labTemp: 22.0,
+      humidity: 45,
+      ping: 12,
+      bandwidth: 150,
+      lightsOn: true,
+      acOn: true,
+      doorLocked: true,
+      serverFanOn: true
+    };
+    
+    const logs = [
+      "Sensor Suhu Rack Server Online.",
+      "Menghubungkan ke Mikrotik Router... OK",
+      "Sistem IoT Smart Lab TKJ Diinisialisasi..."
+    ];
+
+    // --- DOM Elements ---
+    const loginView = document.getElementById('login-view');
+    const dashboardView = document.getElementById('dashboard-view');
+    const loginForm = document.getElementById('login-form');
+    const passwordInput = document.getElementById('password-input');
+    const loginError = document.getElementById('login-error');
+    const logContainer = document.getElementById('log-container');
+    const alertTicker = document.getElementById('alert-ticker');
+
+    // Values Elements
+    const elServerTemp = document.getElementById('server-temp-val');
+    const elServerStatus = document.getElementById('server-status');
+    const elPing = document.getElementById('ping-val');
+    const elBandwidth = document.getElementById('bandwidth-val');
+    const elLabTemp = document.getElementById('lab-temp-val');
+    const elAcStatus = document.getElementById('ac-status');
+    const elHumidity = document.getElementById('humidity-val');
+
+    // Buttons & Icons
+    const btnLight = document.getElementById('btn-light');
+    const iconLight = document.getElementById('icon-light');
+    const btnAc = document.getElementById('btn-ac');
+    const iconAc = document.getElementById('icon-ac');
+    const btnDoor = document.getElementById('btn-door');
+    const iconDoor = document.getElementById('icon-door');
+    const btnFan = document.getElementById('btn-fan');
+    const iconFan = document.getElementById('icon-fan');
+
+    // --- Core Functions ---
+
+    function renderLogs() {
+      logContainer.innerHTML = '';
+      logs.forEach((log, index) => {
+        const div = document.createElement('div');
+        div.className = index === 0 ? "text-emerald-400" : "text-slate-500";
+        div.textContent = log;
+        logContainer.appendChild(div);
+      });
+    }
+
+    function addLog(message) {
+      const time = new Date().toLocaleTimeString('id-ID', { hour12: false });
+      logs.unshift(`[${time}] ${message}`);
+      if (logs.length > 8) logs.pop();
+      renderLogs();
+    }
+
+    function updateToggleButton(btn, isActive) {
+      const span = btn.querySelector('span');
+      if (isActive) {
+        btn.classList.replace('bg-slate-700', 'bg-cyan-500');
+        span.classList.replace('translate-x-1', 'translate-x-6');
+      } else {
+        btn.classList.replace('bg-cyan-500', 'bg-slate-700');
+        span.classList.replace('translate-x-6', 'translate-x-1');
+      }
+    }
+
+    // --- Simulation Loop ---
+    setInterval(() => {
+      if (!isAuthenticated) return;
+
+      // Server Temp
+      state.serverTemp += (Math.random() * 1 - 0.5);
+      if (state.serverTemp > 45 && state.serverFanOn) {
+        addLog("Peringatan: Suhu Server meningkat.");
+      }
+      
+      // Values Logic
+      state.ping = Math.floor(Math.random() * 5) + 10;
+      state.bandwidth = Math.floor(Math.random() * 50) + 120;
+      state.labTemp += (Math.random() * 0.2 - 0.1);
+      state.humidity += (Math.random() * 2 - 1);
+
+      // DOM Updates
+      elServerTemp.textContent = `${state.serverTemp.toFixed(1)} °C`;
+      elPing.textContent = `${state.ping} ms`;
+      elBandwidth.textContent = `${state.bandwidth} Mbps`;
+      elLabTemp.textContent = `${state.labTemp.toFixed(1)} °C`;
+      elHumidity.textContent = `${Math.floor(state.humidity)} %`;
+
+      // Status Colors Server
+      if (state.serverTemp > 42) {
+        elServerStatus.textContent = "Bahaya";
+        elServerStatus.className = "text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-rose-400";
+      } else {
+        elServerStatus.textContent = "Normal";
+        elServerStatus.className = "text-xs font-medium px-2 py-1 bg-slate-950 rounded-md border border-slate-800 text-emerald-400";
+      }
+
+      // Alert Ticker
+      if (state.serverTemp > 45) {
+        alertTicker.classList.remove('hidden');
+      } else {
+        alertTicker.classList.add('hidden');
+      }
+
+    }, 3000);
+
+    // --- Event Listeners ---
+
+    loginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (passwordInput.value === 'funnybunny') {
+        isAuthenticated = true;
+        loginView.classList.add('hidden');
+        dashboardView.classList.remove('hidden');
+        renderLogs();
+      } else {
+        loginError.classList.remove('hidden');
+      }
+    });
+
+    btnLight.addEventListener('click', () => {
+      state.lightsOn = !state.lightsOn;
+      updateToggleButton(btnLight, state.lightsOn);
+      iconLight.className = state.lightsOn ? "ph ph-lightbulb text-yellow-400 text-xl" : "ph ph-lightbulb text-slate-600 text-xl";
+      addLog(`Lampu Utama ${state.lightsOn ? 'Dinyalakan' : 'Dimatikan'} via IoT.`);
+    });
+
+    btnAc.addEventListener('click', () => {
+      state.acOn = !state.acOn;
+      updateToggleButton(btnAc, state.acOn);
+      iconAc.className = state.acOn ? "ph ph-fan text-cyan-400 text-xl animate-spin" : "ph ph-fan text-slate-600 text-xl";
+      elAcStatus.textContent = state.acOn ? "AC Menyala" : "AC Mati";
+      addLog(`AC Lab Jaringan ${state.acOn ? 'Dinyalakan' : 'Dimatikan'} via IoT.`);
+    });
+
+    btnDoor.addEventListener('click', () => {
+      state.doorLocked = !state.doorLocked;
+      updateToggleButton(btnDoor, state.doorLocked);
+      iconDoor.className = state.doorLocked ? "ph ph-lock-key text-rose-400 text-xl" : "ph ph-lock-key-open text-emerald-400 text-xl";
+      addLog(`Pintu Lab ${state.doorLocked ? 'Terkunci' : 'Terbuka'} via Smart Lock.`);
+    });
+
+    btnFan.addEventListener('click', () => {
+      state.serverFanOn = !state.serverFanOn;
+      updateToggleButton(btnFan, state.serverFanOn);
+      iconFan.className = state.serverFanOn ? "ph ph-fan text-indigo-400 text-xl animate-spin" : "ph ph-fan text-slate-600 text-xl";
+      addLog(`Kipas Pendingin Server ${state.serverFanOn ? 'Diaktifkan' : 'Dinonaktifkan'}.`);
+    });
+
+    // Initialize UI Toggle Buttons
+    updateToggleButton(btnLight, state.lightsOn);
+    updateToggleButton(btnAc, state.acOn);
+    updateToggleButton(btnDoor, state.doorLocked);
+    updateToggleButton(btnFan, state.serverFanOn);
+
+  </script>
+</body>
+</html>
